@@ -28,7 +28,7 @@ class Generation(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(UTC))
 ```
 
-Each generation can also have multiple **generation versions** — processed variants with different effects chains applied. The original (`clean`) version plus any number of processed versions live in a separate `generation_versions` table. See [Effects Pipeline](Developer-Effects-Pipeline).
+Each generation can also have multiple **generation versions** — processed variants with different effects chains applied. The original (`clean`) version plus any number of processed versions live in a separate `generation_versions` table. See [Effects Pipeline](Dev-Effects-Pipeline).
 
 ## File Storage
 

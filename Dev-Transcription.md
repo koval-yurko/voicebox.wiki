@@ -129,7 +129,7 @@ Adding a voice sample triggers transcription automatically:
 
 ## Memory Management
 
-`unload_model()` drops the model reference and clears the CUDA cache if applicable. `/models/unload` wires this up for manual control.
+`unload_model()` drops the model reference and frees its memory. `/models/unload` wires this up for manual control.
 
 A singleton per backend is returned by `get_stt_backend()` — multiple callers share one Whisper instance.
 
@@ -144,6 +144,5 @@ A singleton per backend is returned by `get_stt_backend()` — multiple callers 
 
 ## Next Steps
 
-- **[Model Management](Developer-Model-Management)** — Download / load / unload any model
-- **[Voice Profiles](Developer-Voice-Profiles)** — How reference text is stored alongside samples
-- **[GPU Acceleration](GPU-Acceleration)** — Platform-specific acceleration including MLX-Whisper
+- **[Model Management](Dev-Model-Management)** — Download / load / unload any model
+- **[Voice Profiles](Dev-Voice-Profiles)** — How reference text is stored alongside samples

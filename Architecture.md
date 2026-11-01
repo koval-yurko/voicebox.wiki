@@ -1,14 +1,14 @@
-_Understanding Voicebox's technical architecture_
+_Understanding Voicebox YK's technical architecture_
 
 ## System Overview
 
-Voicebox uses a client-server architecture with a React frontend and Python backend. The desktop app is built with Tauri and contains two main layers:
+Voicebox YK uses a client-server architecture with a React frontend and Python backend. The desktop app is built with Tauri and contains two main layers:
 
 **Frontend Layer:** A React application that handles the UI components, state management with Zustand, and data fetching with React Query (TanStack Query).
 
 **Backend Layer:** A Python FastAPI server that hosts the REST API, runs a pluggable registry of TTS and STT engines, manages the SQLite database, and handles audio processing.
 
-These two layers communicate via HTTP on `localhost:17493`, with the frontend making API requests to the backend. In production the backend is compiled with PyInstaller and launched as a Tauri sidecar; in development it's run manually via `uvicorn`. The desktop app runs the backend as 3 processes by default (see [Server Processes](#server-processes)); the frontend still talks to 1 URL.
+These two layers communicate via HTTP on `localhost:17593`, with the frontend making API requests to the backend. In production the backend is compiled with PyInstaller and launched as a Tauri sidecar; in development it's run manually via `uvicorn`. The desktop app runs the backend as 3 processes by default (see [Server Processes](#server-processes)); the frontend still talks to 1 URL.
 
 ## Frontend Architecture
 
@@ -45,7 +45,7 @@ app/src/
 - **Framework**: FastAPI (Python 3.12)
 - **TTS Engines**: Qwen3-TTS, Qwen CustomVoice, LuxTTS, Chatterbox, Chatterbox Turbo, TADA, Kokoro
 - **Transcription**: Whisper (PyTorch or MLX-Whisper)
-- **Inference Backends**: MLX (Apple Silicon), PyTorch (CUDA / ROCm / XPU / DirectML / CPU)
+- **Inference Backends**: MLX on Apple Silicon (Metal). PyTorch for engines without an MLX port.
 - **Database**: SQLite via SQLAlchemy
 - **Audio**: librosa, soundfile, Pedalboard
 
@@ -116,7 +116,7 @@ Shipped engines:
 | `tada` | TADA | Cloned |
 | `kokoro` | Kokoro | Preset |
 
-See [TTS Engines](Developer-TTS-Engines) for the full contract and integration phases, and [PROJECT_STATUS.md](https://github.com/jamiepine/voicebox/blob/main/docs/PROJECT_STATUS.md) for candidates under evaluation.
+See [TTS Engines](https://github.com/koval-yurko/voicebox/blob/main/docs-internal/tts-engines.mdx) for the full contract and integration phases.
 
 ### Key Modules
 
@@ -130,18 +130,12 @@ See [TTS Engines](Developer-TTS-Engines) for the full contract and integration p
 
 ### Inference Backend Selection
 
-The server detects the best inference backend at startup and uses it for all engines that support it:
+Voicebox YK runs only on macOS Apple Silicon. All inference is local.
 
 | Platform | Backend | Acceleration |
 |----------|---------|--------------|
-| macOS (Apple Silicon) | MLX | Metal / Neural Engine |
-| Windows / Linux (NVIDIA) | PyTorch | CUDA (cu128) |
-| Linux (AMD) | PyTorch | ROCm |
-| Windows / Linux (Intel Arc) | PyTorch | XPU (IPEX) |
-| Windows (other GPU) | PyTorch | DirectML |
-| Any | PyTorch | CPU fallback |
-
-See [GPU Acceleration](GPU-Acceleration) for platform-specific notes and manual overrides.
+| macOS (Apple Silicon) | MLX | Metal |
+| macOS (Apple Silicon) | PyTorch | MPS or CPU, for engines without an MLX port |
 
 ### Data Model
 
@@ -153,7 +147,7 @@ Core tables (see `backend/database/models.py`):
 - **`generation_versions`** — Processed variants of a generation with different effects chains applied.
 - **`audio_channels`** + **`channel_device_mappings`** + **`profile_channel_mappings`** — Multi-output routing.
 
-See [Voice Profiles](Developer-Voice-Profiles) and [Effects Pipeline](Developer-Effects-Pipeline) for details.
+See [Voice Profiles](Dev-Voice-Profiles) and [Effects Pipeline](Dev-Effects-Pipeline) for details.
 
 ## Server Processes
 
@@ -161,7 +155,7 @@ The same server binary runs in 1 of 4 roles, set with `--role`:
 
 | Role | Default port | What it does |
 |---|---|---|
-| `all` (default) | 17493 | Everything in 1 process: state, TTS and STT. Used by `uvicorn`, Docker and the desktop app with the setting off. |
+| `all` (default) | 17593 | Everything in 1 process: state, TTS and STT. Used by `uvicorn` and the desktop app with the setting off. |
 | `main` | the Server URL port | Owns all state: database, files, profiles, history, captures, settings, job queue, migrations, startup cleanup. Loads no model. |
 | `tts` | 17494 | TTS worker: `WS /tts/ws`, `POST /tts/stream`, `POST /tts/render`, `POST /tts/warmup`. |
 | `stt` | 17495 | STT worker: `WS /stt/ws`, `POST /transcribe`. |
@@ -206,7 +200,7 @@ tauri/src-tauri/
 - Launch the Python backend as sidecar processes: main plus the TTS and STT workers, or 1 process when the workers are off
 - Native file dialogs
 - System tray integration
-- Auto-updates (Tauri updater + custom CUDA backend swap)
+- Auto-updates (Tauri updater)
 - Parent-PID watchdog so the backend exits if the app crashes
 
 ## Build Process
@@ -223,13 +217,12 @@ just dev-frontend     # Tauri app only (backend must be running)
 ### Production
 
 ```bash
-just build            # CPU server binary + Tauri installer
-just build-local      # CPU + CUDA binaries + Tauri installer (Windows)
-just build-server     # Server binary only
+just build            # Server binaries + Tauri app
+just build-server     # Server binaries only
 just build-tauri      # Tauri app only
 ```
 
-See [Building](Developer-Building) for what PyInstaller does and how the CUDA binary is split and packaged separately.
+See [Building](Building) for what PyInstaller does and how the release is built.
 
 ## Data Flow
 
@@ -267,7 +260,7 @@ See [Building](Developer-Building) for what PyInstaller does and how the CUDA bi
 
 ### Current
 
-- Local-only by default (bound to `127.0.0.1:17493`)
+- Local-only by default (bound to `127.0.0.1:17593`)
 - No authentication (localhost trust)
 - File system sandboxing via Tauri
 
@@ -288,12 +281,11 @@ See [Building](Developer-Building) for what PyInstaller does and how the CUDA bi
 
 ### Remote Mode
 
-- Backend on a separate machine (Docker or bare host)
+- Backend on a separate machine
 - Frontend (desktop or web) connects over HTTP
-- See [Remote Mode](Remote-Mode) and [Docker](Docker-Deployment)
 
 ## Next Steps
 
-- **[Development Setup](Developer-Development-Setup)** — Set up your dev environment
-- **[TTS Engines](Developer-TTS-Engines)** — How to add a new engine
-- **[Contributing](Developer-Contributing)** — Contribute to Voicebox
+- **[Development Setup](Developer-Setup)** — Set up your dev environment
+- **[TTS Engines](https://github.com/koval-yurko/voicebox/blob/main/docs-internal/tts-engines.mdx)** — How to add a new engine
+- **[Contributing](https://github.com/koval-yurko/voicebox/blob/main/CONTRIBUTING.md)** — Contribute to Voicebox

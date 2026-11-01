@@ -82,7 +82,7 @@ Whisper's auto-detect is unreliable. Set a default language lock in
 
 Developer-level detail on the STT backend, model loading, preprocessing, and
 the `/transcribe` endpoint lives in the
-[Transcription developer guide](Developer-Transcription). The Captures
+[Transcription developer guide](Dev-Transcription). The Captures
 pipeline also exposes `/captures` as a higher-level endpoint that wraps
 STT + archival + optional refinement in one call — see
 [Captures](Captures#api-surface).

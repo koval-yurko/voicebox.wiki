@@ -1,5 +1,3 @@
-# Voicebox Documentation
-
 _Voicebox is the open-source, local-first AI voice studio — a free alternative to ElevenLabs and WisprFlow, running entirely on your machine._
 
 Voicebox is the **open-source, local-first AI voice studio** — a free
@@ -23,23 +21,22 @@ you own. Everything runs on your hardware.
 - **Stories editor** — multi-track timeline for conversations, podcasts, narratives
 - **API-first** — REST + WebSocket API, MCP server for agent integrations
 - **Complete privacy** — models, audio and transcripts stay on your machine; only the optional LLM endpoint you set sees transcript text
-- **Runs everywhere** — macOS (MLX/Metal), Windows (CUDA / DirectML), Linux (ROCm / CPU), Intel Arc, Docker
+- **Runs on macOS Apple Silicon** — local inference with MLX/Metal
 
 ## Download
 
-| Platform | Download |
-|----------|----------|
-| macOS (Apple Silicon) | [Download DMG](https://voicebox.sh/download/mac-arm) |
-| macOS (Intel) | [Download DMG](https://voicebox.sh/download/mac-intel) |
-| Windows | [Download MSI](https://voicebox.sh/download/windows) |
-| Docker | `docker compose up` |
+Get the Apple Silicon DMG from [the latest release](https://github.com/koval-yurko/voicebox/releases/latest).
 
-[View all releases](https://github.com/jamiepine/voicebox/releases/latest)
+> [!NOTE]
+> The app is not signed or notarized by Apple. After you install it, run
+> `xattr -dr com.apple.quarantine "/Applications/Voicebox YK.app"`, or right-click the app and choose **Open**.
 
 ## Get Started
 
-- [Installation](Installation) — download and install Voicebox
+- [Installation](Installation) — download and install Voicebox YK
 - [Quick Start](Quick-Start) — get up and running in 5 minutes
 - [Dictation](Dictation) — start talking to your computer
 - [Voice Personalities](Voice-Personalities) — compose and rewrite in any profile
-- [API Reference](API-Reference) — integrate voice synthesis into your apps
+- [API Reference](API) — integrate voice synthesis into your apps
+
+Based on [Voicebox](https://github.com/jamiepine/voicebox) by Jamie Pine (MIT).

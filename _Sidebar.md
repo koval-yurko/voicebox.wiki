@@ -1,44 +1,37 @@
-**[[Home]]**
+**[Home](Home)**
 
-### Overview
+**Guide**
 
-- [[Introduction|Introduction]]
-- [[Installation|Installation]]
-- [[Docker Deployment|Docker-Deployment]]
-- [[Quick Start|Quick-Start]]
-- [[GPU Acceleration|GPU-Acceleration]]
-- [[Dictation|Dictation]]
-- [[Captures|Captures]]
-- [[Voice Cloning|Voice-Cloning]]
-- [[Preset Voices|Preset-Voices]]
-- [[Voice Personalities|Voice-Personalities]]
-- [[MCP Server|MCP-Server]]
-- [[Stories Editor|Stories-Editor]]
-- [[Recording & Transcription|Recording-Transcription]]
-- [[Generation History|Generation-History]]
-- [[Remote Mode|Remote-Mode]]
-- [[Creating Voice Profiles|Creating-Voice-Profiles]]
-- [[Generating Speech|Generating-Speech]]
-- [[Building Stories|Building-Stories]]
-- [[Troubleshooting|Troubleshooting]]
+- [Introduction](Introduction)
+- [Installation](Installation)
+- [Quick Start](Quick-Start)
+- [Creating Voice Profiles](Creating-Voice-Profiles)
+- [Voice Cloning](Voice-Cloning)
+- [Preset Voices](Preset-Voices)
+- [Voice Personalities](Voice-Personalities)
+- [Generating Speech](Generating-Speech)
+- [Generation History](Generation-History)
+- [Stories Editor](Stories-Editor)
+- [Building Stories](Building-Stories)
+- [Recording and Transcription](Recording-and-Transcription)
+- [Dictation](Dictation)
+- [Captures](Captures)
+- [MCP Server](MCP-Server)
+- [Troubleshooting](Troubleshooting)
 
-### API Reference
+**Developer**
 
-- [[API Reference|API-Reference]]
-
-### Developer
-
-- [[Development Setup|Developer-Development-Setup]]
-- [[Architecture|Developer-Architecture]]
-- [[Contributing|Developer-Contributing]]
-- [[Building|Developer-Building]]
-- [[Auto-Updater|Developer-Auto-Updater]]
-- [[Voice Profiles|Developer-Voice-Profiles]]
-- [[TTS Generation|Developer-TTS-Generation]]
-- [[TTS Engines|Developer-TTS-Engines]]
-- [[Effects Pipeline|Developer-Effects-Pipeline]]
-- [[Generation History|Developer-Generation-History]]
-- [[Stories & Timeline|Developer-Stories-Timeline]]
-- [[Transcription|Developer-Transcription]]
-- [[Audio Channels|Developer-Audio-Channels]]
-- [[Model Management|Developer-Model-Management]]
+- [Developer Setup](Developer-Setup)
+- [Architecture](Architecture)
+- [Building](Building)
+- [Autoupdater](Autoupdater)
+- [Voice Profiles](Dev-Voice-Profiles)
+- [TTS Generation](Dev-TTS-Generation)
+- [Effects Pipeline](Dev-Effects-Pipeline)
+- [History](Dev-History)
+- [Stories](Dev-Stories)
+- [Transcription](Dev-Transcription)
+- [Audio Channels](Dev-Audio-Channels)
+- [Model Management](Dev-Model-Management)
+- [API](API)
+- [Contributing](https://github.com/koval-yurko/voicebox/blob/main/CONTRIBUTING.md)

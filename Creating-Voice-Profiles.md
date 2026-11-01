@@ -18,21 +18,51 @@ Both types live in the same Profiles tab and behave the same way at generation t
 
 Use this when you want to replicate a specific person's voice from a recording.
 
-### Prepare Audio
+**1. Prepare Audio**
+
 10-30 seconds of clear speech, minimal background noise. See [Voice Cloning](Voice-Cloning) for the engine catalog.
-### Create Profile
+
+**2. Create Profile**
+
 **Profiles** → **+ New Profile** → choose a cloning engine (Qwen3-TTS, Chatterbox Multilingual, Chatterbox Turbo, LuxTTS, or TADA)
-### Upload or Record Sample
+
+**3. Upload or Record Sample**
+
 Drag in an audio file, or record directly with the in-app recorder
-### Generate to Test
+
+**4. Generate to Test**
+
 Use the profile to generate a test phrase. If quality is poor, add more samples
 
 ### Audio Requirements (Cloning Only)
 
-- **Duration** — **10-30 seconds**  Too short: Poor quality Too long: Unnecessary
-- **Clarity** — **Clear speech**  No background noise No music or overlapping voices
-- **Quality** — **High fidelity**  44.1 kHz or 48 kHz sample rate Minimal compression
-- **Content** — **Natural speech**  Conversational tone Complete sentences
+- **Duration**
+
+  **10-30 seconds**
+
+  Too short: Poor quality
+  Too long: Unnecessary
+
+- **Clarity**
+
+  **Clear speech**
+
+  No background noise
+  No music or overlapping voices
+
+- **Quality**
+
+  **High fidelity**
+
+  44.1 kHz or 48 kHz sample rate
+  Minimal compression
+
+- **Content**
+
+  **Natural speech**
+
+  Conversational tone
+  Complete sentences
 
 ### File Formats
 
@@ -47,7 +77,8 @@ Supported formats:
 
 ### Recording Tips
 
-<details><summary>Quiet Space</summary>
+<details>
+<summary>Quiet Space</summary>
 
 - Record in a quiet room
 - Turn off fans, AC, appliances
@@ -56,7 +87,8 @@ Supported formats:
 
 </details>
 
-<details><summary>Microphone Placement</summary>
+<details>
+<summary>Microphone Placement</summary>
 
 - 6-12 inches from mouth
 - Slight angle to reduce plosives (p, b, t)
@@ -65,7 +97,8 @@ Supported formats:
 
 </details>
 
-<details><summary>Recording Settings</summary>
+<details>
+<summary>Recording Settings</summary>
 
 - 44.1 kHz or 48 kHz sample rate
 - 16-bit or 24-bit depth
@@ -104,11 +137,16 @@ Consider adding samples with:
 
 If you have existing audio (podcasts, videos, etc.):
 
-### Find Clean Speech
+**1. Find Clean Speech**
+
 Look for segments with just the target speaker, no background music, minimal noise
-### Use Audio Editor
+
+**2. Use Audio Editor**
+
 Tools like Audacity or Adobe Audition: cut clean 10-30s segments, remove silence at start/end, normalize volume
-### Export as WAV
+
+**3. Export as WAV**
+
 Save as high-quality WAV file
 
 For light background noise, use Audacity's noise reduction (gentle settings — over-processing introduces artifacts).
@@ -117,16 +155,22 @@ For light background noise, use Audacity's noise reduction (gentle settings — 
 
 After creating a cloned profile:
 
-### Generate Test
+**1. Generate Test**
+
 Try a simple phrase: `"Hello, this is a test of my voice profile."`
-### Evaluate Quality
+
+**2. Evaluate Quality**
+
 Listen for natural tone, clear pronunciation, proper prosody, lack of artifacts
-### Iterate
+
+**3. Iterate**
+
 If quality is poor: add more samples, try different source audio, check sample quality
 
 #### Common Issues
 
-<details><summary>Robotic Voice</summary>
+<details>
+<summary>Robotic Voice</summary>
 
 **Cause**: Poor quality samples or too short
 
@@ -134,7 +178,8 @@ If quality is poor: add more samples, try different source audio, check sample q
 
 </details>
 
-<details><summary>Wrong Tone</summary>
+<details>
+<summary>Wrong Tone</summary>
 
 **Cause**: Sample tone doesn't match desired output
 
@@ -142,7 +187,8 @@ If quality is poor: add more samples, try different source audio, check sample q
 
 </details>
 
-<details><summary>Artifacts/Glitches</summary>
+<details>
+<summary>Artifacts/Glitches</summary>
 
 **Cause**: Background noise or audio issues in samples
 
@@ -154,13 +200,20 @@ If quality is poor: add more samples, try different source audio, check sample q
 
 Use this when you want a ready-made voice without recording anything. Available engines: **Kokoro 82M** (50 voices) and **Qwen CustomVoice** (9 voices). See [Preset Voices](Preset-Voices) for the full catalog.
 
-### Create Profile
+**1. Create Profile**
+
 **Profiles** → **+ New Profile** → choose **Kokoro** or **Qwen CustomVoice** as the engine
-### Pick a Voice
+
+**2. Pick a Voice**
+
 The engine's voice catalog appears. Click any voice to preview it
-### Name and Save
+
+**3. Name and Save**
+
 Give the profile a name. No audio sample required
-### Generate
+
+**4. Generate**
+
 The profile is ready immediately — use it in the floating generate box or Generate page
 
 > [!NOTE]

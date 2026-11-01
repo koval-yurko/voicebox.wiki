@@ -93,10 +93,13 @@ API calls below return `400` with "No LLM endpoint is set".
 Both controls appear on the floating generate box when the selected profile
 has a personality set.
 
-### Compose — shuffle a line
+**1. Compose — shuffle a line**
+
 Click the shuffle button. The LLM runs and the result fills the generate
 textarea. Edit if you want, then hit generate.
-### Speak in character — toggle persona rewrite
+
+**2. Speak in character — toggle persona rewrite**
+
 Type (or dictate) what you want said. Flip the wand toggle on. Hit
 generate — Voicebox runs the text through the personality LLM first,
 then TTS speaks the rewritten version. Leave the toggle off for plain
@@ -156,5 +159,9 @@ agents can use it directly.
 ## Next steps
 
 - **[Dictation](Dictation)** — Dictate the input for Rewrite or Respond from anywhere on your machine.
-- **[Captures](Captures)** — Captures feed personalities naturally — dictate a memo, rewrite it in a character voice, generate speech.
+- **[Captures](Captures)**
+
+  Captures feed personalities naturally — dictate a memo, rewrite it in
+  a character voice, generate speech.
+
 - **[Creating Voice Profiles](Creating-Voice-Profiles)** — Add a personality to an existing profile.

@@ -21,7 +21,7 @@ between input and output.
 ## What's in the app
 
 - **Dictation** — global hotkey, push-to-talk and toggle modes, auto-paste
-  into the focused field on macOS and Windows (see [Dictation](Dictation))
+  into the focused field on macOS (see [Dictation](Dictation))
 - **Captures tab** — paired audio + transcript archive, retranscribe,
   refine, play-as-voice, promote-to-sample (see [Captures](Captures))
 - **Voice cloning** — 5 cloning engines covering 23 languages. Zero-shot
@@ -38,8 +38,7 @@ between input and output.
 - **Unlimited length** — auto-chunking with crossfade for long scripts
 - **Stories editor** — multi-track timeline for conversations and podcasts
 - **API-first** — REST + WebSocket API; MCP server for agent integrations
-- **Runs everywhere** — macOS (MLX/Metal), Windows (CUDA / DirectML), Linux
-  (ROCm / CPU), Intel Arc, Docker
+- **Runs on macOS Apple Silicon** — local inference with MLX/Metal
 
 ## TTS Engines
 
@@ -76,12 +75,6 @@ everything local.
 | Platform | Backend | Notes |
 |----------|---------|-------|
 | macOS (Apple Silicon) | MLX (Metal) | 4-5x faster via Neural Engine |
-| Windows (NVIDIA)         | PyTorch (CUDA) | Auto-downloads CUDA binary from within the app |
-| Linux (NVIDIA)           | PyTorch (CUDA) | Use a local/remote Python backend with CUDA PyTorch |
-| Linux (AMD) | PyTorch (ROCm) | Auto-configures HSA_OVERRIDE_GFX_VERSION |
-| Windows (any GPU) | DirectML | Universal Windows GPU support |
-| Intel Arc | IPEX/XPU | Intel discrete GPU acceleration |
-| Any | CPU | Works everywhere, just slower |
 
 ## Use Cases
 
@@ -105,6 +98,6 @@ everything local.
 | STT | Whisper / Whisper Turbo (PyTorch or MLX) |
 | LLM | None built in; optional OpenAI-compatible endpoint |
 | Effects | Pedalboard (Spotify) |
-| Inference | MLX (Apple Silicon) / PyTorch (CUDA/ROCm/XPU/CPU) |
+| Inference | MLX (Apple Silicon) / PyTorch (MPS/CPU) |
 | Database | SQLite |
 | Audio | WaveSurfer.js, librosa |

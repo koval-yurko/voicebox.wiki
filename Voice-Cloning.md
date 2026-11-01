@@ -19,13 +19,20 @@ Five engines in 0.4 support cloning:
 
 ## How It Works
 
-### Upload or Record Sample
+**1. Upload or Record Sample**
+
 Provide 10-30 seconds of clear speech from the target voice
-### Engine Analysis
+
+**2. Engine Analysis**
+
 The selected engine analyzes vocal characteristics, tone, and speaking patterns
-### Voice Profile Created
+
+**3. Voice Profile Created**
+
 A voice embedding is generated and stored with your profile
-### Generate Speech
+
+**4. Generate Speech**
+
 Use the profile to generate any text in the cloned voice
 
 ## Choosing an Engine for Cloning
@@ -45,8 +52,19 @@ Different engines suit different use cases. The profile grid greys out unsupport
 
 ### Sample Quality
 
-- **Do** — - Use 10-30 seconds of audio - Clear, consistent speaking - Minimal background noise - Natural speaking pace
-- **Don't** — - Very short clips (< 5 seconds) - Heavy background noise - Music or overlapping voices - Heavily processed audio
+- **Do**
+
+  - Use 10-30 seconds of audio
+  - Clear, consistent speaking
+  - Minimal background noise
+  - Natural speaking pace
+
+- **Don't**
+
+  - Very short clips (< 5 seconds)
+  - Heavy background noise
+  - Music or overlapping voices
+  - Heavily processed audio
 
 ### Multiple Samples
 
@@ -67,12 +85,12 @@ Adding multiple samples from the same speaker can improve quality:
 - **LuxTTS** — English
 - **TADA 3B** — 10 multilingual; **TADA 1B** — English
 
-For complete language tables and engine-specific notes, see the [TTS Engines developer guide](Developer-TTS-Engines).
+For complete language tables and engine-specific notes, see the [TTS Engines developer guide](https://github.com/koval-yurko/voicebox/blob/main/docs-internal/tts-engines.mdx).
 
 ## Limitations
 
 > [!WARNING]
-> Voice cloning should only be used with consent. Ensure you have permission to clone someone's voice. See the project's [SECURITY.md](https://github.com/jamiepine/voicebox/blob/main/SECURITY.md) and your local laws on synthetic voice content.
+> Voice cloning should only be used with consent. Ensure you have permission to clone someone's voice. Check your local laws on synthetic voice content.
 
 - Quality depends on sample clarity — noisy samples produce noisy clones
 - Works best with consistent speaking tone within a sample

@@ -66,9 +66,7 @@ Last 7 days, Last 30 days, Custom range
 
 History is stored locally:
 
-- **macOS**: `~/Library/Application Support/sh.voicebox.app/data/`
-- **Windows**: `%APPDATA%/sh.voicebox.app/data/`
-- **Linux**: `~/.config/sh.voicebox.app/data/`
+`~/Library/Application Support/com.koval-yurko.voicebox-yk/data/`
 
 > [!WARNING]
 > Deleting the data directory will remove all history. Export important files first.

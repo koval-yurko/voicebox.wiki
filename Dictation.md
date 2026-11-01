@@ -18,16 +18,23 @@ to the LLM endpoint you set.
 
 ## The flow
 
-### Hold the chord
+**1. Hold the chord**
+
 Hold the push-to-talk chord anywhere on your machine. A small pill fades
 in over your current app.
-### Speak
+
+**2. Speak**
+
 The pill shows `Recording` with a live waveform and an elapsed-time
 counter. Speak naturally — you don't have to wait for anything.
-### Release
+
+**3. Release**
+
 On release, the pill flips to `Transcribing`, then `Refining` if
 auto-refine is on, then disappears.
-### Text lands in your app
+
+**4. Text lands in your app**
+
 If auto-paste is enabled and Voicebox has Accessibility permission, the
 transcript pastes into the text field you had focused when you started
 talking — not wherever focus drifted while you were speaking.
@@ -40,10 +47,10 @@ original audio and the transcript paired together. See
 
 Voicebox ships two chord behaviors out of the box:
 
-| Mode | Default (macOS) | Default (Windows) | Behavior |
-|---|---|---|---|
-| **Push-to-talk** | Right `⌘` + Right `⌥` | Right `Ctrl` + Right `Shift` | Recording stops when you release the chord. |
-| **Toggle-to-talk** | Push-to-talk + `Space` | Push-to-talk + `Space` | Recording keeps going until you tap the chord again. |
+| Mode | Default | Behavior |
+|---|---|---|
+| **Push-to-talk** | Right `⌘` + Right `⌥` | Recording stops when you release the chord. |
+| **Toggle-to-talk** | Push-to-talk + `Space` | Recording keeps going until you tap the chord again. |
 
 **Holding PTT and tapping `Space` mid-hold upgrades a hold into a toggled
 session** without a gap in the audio. This is the single most useful detail of
@@ -77,9 +84,7 @@ Open **Settings → Captures → Dictation** to change either chord.
 - **Chord defaults are picked to stay out of your way.** On macOS, the
   defaults deliberately avoid left-hand `Cmd+Option` chords so
   `Cmd+Option+I` (devtools), `Cmd+Option+Esc` (force quit), and
-  `Cmd+Option+Space` (Spotlight) all remain yours. On Windows, the defaults
-  route around AltGr collisions on German / French / Spanish layouts where
-  `Ctrl+Alt` synthesizes AltGr.
+  `Cmd+Option+Space` (Spotlight) all remain yours.
 - **Live reload.** Changing a chord in Settings takes effect immediately —
   no restart, no tab reload.
 
@@ -89,10 +94,7 @@ Once transcription finishes, Voicebox can synthesize a native paste into
 whatever text field had focus when you started the chord. Your clipboard is
 saved before and restored after, so nothing you had copied goes missing.
 
-| Platform | Mechanism |
-|---|---|
-| macOS | `CGEventPost` at the HID tap with a full `⌘V` key sequence, preceded by reactivating the original app via `NSRunningApplication`. |
-| Windows | `SendInput` with correct scan codes, plus a `SetForegroundWindow` + `AttachThreadInput` handshake to defeat foreground-lock when pasting into a window that wasn't frontmost at chord-start. |
+Voicebox uses `CGEventPost` at the HID tap with a full `⌘V` key sequence. Before that, it reactivates the original app via `NSRunningApplication`.
 
 **Focus is snapshotted at chord-start.** The paste targets the original field
 even if focus drifts during transcribe / refine — that's the "pastes where you
@@ -159,22 +161,6 @@ The same endpoint powers the per-profile personality modes. See
   macOS 14+ crash in the `rdev` library. If you hit an unexpected dictation
   failure on macOS, check the logs for TSM-related messages.
 
-### Windows
-
-- **UAC / UIPI caveat.** Synthetic paste into an *elevated* window from a
-  non-elevated Voicebox is blocked by Windows itself. Run Voicebox elevated
-  if you regularly dictate into elevated apps (e.g. an elevated terminal or
-  Task Manager).
-- **Right-hand default chord** (`Ctrl+Shift`) avoids AltGr collisions on
-  keyboard layouts where `Ctrl+Alt` is the compose key (German, French,
-  Spanish, some others).
-
-### Linux
-
-- **Not yet in this release.** The Rust shim ships the macOS and Windows
-  paths in 0.5.0. Linux `uinput` / AT-SPI support and the Wayland paste
-  story are tracked in `docs/plans/VOICE_IO.md`.
-
 ## When auto-paste skips itself
 
 A few cases where Voicebox deliberately does *not* synthesize a paste:
@@ -191,4 +177,4 @@ A few cases where Voicebox deliberately does *not* synthesize a paste:
 
 - **[Captures](Captures)** — The paired audio + transcript archive every dictation lands in.
 - **[Voice Personalities](Voice-Personalities)** — The same LLM endpoint powers per-profile compose and persona rewrite.
-- **[Transcription](Developer-Transcription)** — Developer-level details on Whisper, Whisper Turbo, and the STT backend.
+- **[Transcription](Dev-Transcription)** — Developer-level details on Whisper, Whisper Turbo, and the STT backend.

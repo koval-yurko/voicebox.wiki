@@ -4,15 +4,24 @@ _Create multi-voice narratives with the Stories Editor_
 
 The Stories Editor is perfect for creating podcasts, audiobooks, and multi-speaker content.
 
-### Create Story
+**1. Create Story**
+
 **Stories** → **+ New Story**
-### Add Tracks
+
+**2. Add Tracks**
+
 Create tracks for each speaker
-### Add Clips
+
+**3. Add Clips**
+
 Generate or drag audio to tracks
-### Arrange
+
+**4. Arrange**
+
 Position and trim clips on timeline
-### Export
+
+**5. Export**
+
 Render final audio
 
 ## Use Cases

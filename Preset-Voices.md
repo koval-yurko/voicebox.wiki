@@ -23,15 +23,24 @@ Two engines in 0.4 ship preset voices:
 
 ## Creating a Preset-Voice Profile
 
-### Open Profiles → New Profile
+**1. Open Profiles → New Profile**
+
 Same entry point as cloning profiles
-### Choose the engine
+
+**2. Choose the engine**
+
 Select **Kokoro** or **Qwen CustomVoice** from the engine dropdown
-### Pick a preset voice
+
+**3. Pick a preset voice**
+
 The voice catalog for the chosen engine appears — preview each by clicking it
-### Name and save
+
+**4. Name and save**
+
 Give the profile a name. No audio sample needed — just save
-### Generate
+
+**5. Generate**
+
 Use the profile like any other in the floating generate box or the Generate page
 
 > [!NOTE]

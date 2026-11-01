@@ -40,7 +40,7 @@ Qwen VoiceDesign ships a single 1.7B checkpoint; there is no 0.6B variant. It is
 | **Whisper Large** | `openai/whisper-large-v3` | ~3 GB |
 | **Whisper Turbo** | `openai/whisper-large-v3-turbo` | ~1.5 GB |
 
-On Apple Silicon, MLX-Whisper is preferred automatically — see [Transcription](Developer-Transcription).
+On Apple Silicon, MLX-Whisper is preferred automatically — see [Transcription](Dev-Transcription).
 
 ## Model Storage
 
@@ -49,9 +49,6 @@ Models live in the platform HuggingFace cache:
 | Platform | Path |
 |----------|------|
 | macOS | `~/.cache/huggingface/hub/` |
-| Linux | `~/.cache/huggingface/hub/` |
-| Windows | `%USERPROFILE%\.cache\huggingface\hub\` |
-| Docker | `/home/voicebox/.cache/huggingface/hub` (volume-mounted) |
 
 Set `VOICEBOX_MODELS_DIR` to override.
 
@@ -154,7 +151,7 @@ Preset profiles have:
 - `preset_voice_id` = engine-specific voice ID (`"am_adam"`, `"f000001"`, etc.)
 - No `profile_samples` rows — no audio to store
 
-See [Voice Profiles](Developer-Voice-Profiles) for the schema.
+See [Voice Profiles](Dev-Voice-Profiles) for the schema.
 
 ## Adding a New Model
 
@@ -174,7 +171,7 @@ ModelConfig(
 
 The frontend picks it up via `/models/status`; download/load flow works without further changes.
 
-Adding a whole new engine is a bigger lift — see [TTS Engines](Developer-TTS-Engines) for the full phased workflow.
+Adding a whole new engine is a bigger lift — see [TTS Engines](https://github.com/koval-yurko/voicebox/blob/main/docs-internal/tts-engines.mdx) for the full phased workflow.
 
 ## Error Handling
 
@@ -184,10 +181,10 @@ Adding a whole new engine is a bigger lift — see [TTS Engines](Developer-TTS-E
 | OOM on load | Not enough VRAM | Use a smaller variant, unload other engines |
 | Model not found | Corrupt cache | Re-download via `/models/download` |
 | Stuck progress bar in frozen build | `huggingface_hub` tqdm silenced | `HFProgressTracker` force-enables the internal counter |
-| GPU architecture unsupported | PyTorch wheel doesn't target your GPU | See [GPU Acceleration](GPU-Acceleration) |
+| GPU architecture unsupported | PyTorch wheel doesn't target your GPU | See GPU Acceleration |
 
 ## Next Steps
 
-- **[TTS Generation](Developer-TTS-Generation)** — How generation flows through the registry
-- **[TTS Engines](Developer-TTS-Engines)** — Add a new engine end-to-end
-- **[Transcription](Developer-Transcription)** — Whisper and MLX-Whisper integration
+- **[TTS Generation](Dev-TTS-Generation)** — How generation flows through the registry
+- **[TTS Engines](https://github.com/koval-yurko/voicebox/blob/main/docs-internal/tts-engines.mdx)** — Add a new engine end-to-end
+- **[Transcription](Dev-Transcription)** — Whisper and MLX-Whisper integration

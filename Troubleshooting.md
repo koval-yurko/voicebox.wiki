@@ -6,32 +6,15 @@ This guide covers common issues you might encounter when using or developing Voi
 
 ### macOS: "App is damaged and can't be opened"
 
-This occurs because the app isn't signed with an Apple Developer certificate.
+This occurs because the app isn't signed or notarized by Apple.
 
 **Solution:**
 ```bash
 # Remove the quarantine attribute
-xattr -cr /Applications/Voicebox.app
+xattr -dr com.apple.quarantine "/Applications/Voicebox YK.app"
 ```
 
-### Windows: SmartScreen Warning
-
-Windows SmartScreen may warn that the app is unrecognized.
-
-**Solution:**
-- Click "More info"
-- Click "Run anyway"
-
-> [!NOTE]
-> This is expected for unsigned applications. We're working on code signing for future releases.
-
-### Linux: AppImage Won't Run
-
-**Solution:**
-```bash
-chmod +x voicebox-*.AppImage
-./voicebox-*.AppImage
-```
+You can also right-click the app in Finder and choose **Open**.
 
 ## Server Issues
 
@@ -43,52 +26,40 @@ chmod +x voicebox-*.AppImage
 
 **Solutions:**
 
-<details><summary>Port Already in Use</summary>
+<details>
+<summary>Port Already in Use</summary>
 
-Check if port 17493 is already in use:
+Check if port 17593 is already in use:
 
 ```bash
-# macOS/Linux
-lsof -i :17493
-
-# Windows
-powershell -Command "Get-NetTCPConnection -LocalPort 17493 -State Listen"
+lsof -i :17593
 ```
 
 Kill the process using the port:
 ```bash
-# macOS/Linux
 kill -9 <PID>
-
-# Windows
-taskkill /PID <PID> /F
 ```
 
 </details>
 
-<details><summary>Permission Issues</summary>
+<details>
+<summary>Permission Issues</summary>
 
 The server binary might not have execute permissions:
 
 ```bash
-# macOS/Linux
-chmod +x ~/Library/Application\ Support/sh.voicebox.app/backend/voicebox-server
+chmod +x ~/Library/Application\ Support/com.koval-yurko.voicebox-yk/backend/voicebox-server
 ```
 
 </details>
 
-<details><summary>Check Logs</summary>
+<details>
+<summary>Check Logs</summary>
 
 View server logs for errors:
 
-**macOS:**
 ```bash
-tail -f ~/Library/Application\ Support/sh.voicebox.app/logs/server.log
-```
-
-**Windows:**
-```bash
-type %APPDATA%\sh.voicebox.app\logs\server.log
+tail -f ~/Library/Application\ Support/com.koval-yurko.voicebox-yk/logs/server.log
 ```
 
 </details>
@@ -101,47 +72,9 @@ Warning: flash-attn is not installed. Will only run the manual PyTorch version.
 Please install flash-attn for faster inference.
 ```
 
-**This is harmless.** The warning is emitted by our transformer-based engines (Chatterbox / Qwen) on every startup. FlashAttention is an optional acceleration library — when it's not present, PyTorch's built-in scaled-dot-product attention (SDPA) runs instead, which is near-FA2 throughput on modern GPUs. Generation works normally.
+**This is harmless.** The warning is emitted by our transformer-based engines (Chatterbox / Qwen) on every startup. FlashAttention is an optional acceleration library — when it's not present, PyTorch's built-in scaled-dot-product attention (SDPA) runs instead. Generation works normally.
 
-**Why it shows up on every platform:**
-- **Windows:** `flash-attn` has no official Windows support. The upstream project (Dao-AILab/flash-attention) still only says it *might* work, and source builds typically fail on recent CUDA/MSVC combinations.
-- **macOS (Apple Silicon):** FlashAttention is CUDA-only and doesn't apply here at all. MLX has its own optimized attention kernels.
-- **Linux:** It's not pinned in our requirements because installing it is fragile and version-sensitive; users who want it install it themselves.
-
-**Solutions (all optional):**
-
-<details><summary>Ignore it (recommended)</summary>
-
-PyTorch SDPA is what actually runs the model, and on Ampere/Ada/Hopper GPUs it's within a few percent of FA2 for our workloads. You won't notice a meaningful speed difference.
-
-</details>
-
-<details><summary>Install flash-attn on Linux</summary>
-
-```bash
-pip install flash-attn --no-build-isolation
-```
-
-Requires a matching CUDA toolkit. Build can take 20+ minutes.
-
-</details>
-
-<details><summary>Install flash-attn on Windows (community wheels)</summary>
-
-Official builds don't exist, but community maintainers publish prebuilt wheels:
-
-- [kingbri1/flash-attention releases](https://github.com/kingbri1/flash-attention/releases)
-- [bdashore3/flash-attention releases](https://github.com/bdashore3/flash-attention/releases)
-
-Pick the wheel matching your exact CUDA + PyTorch + Python combination. Example:
-
-```bash
-pip install https://github.com/kingbri1/flash-attention/releases/download/v2.8.3/flash_attn-2.8.3+cu128torch2.8.0cxx11abiFALSE-cp312-cp312-win_amd64.whl
-```
-
-Alternatively, run Voicebox's backend inside WSL2 and use the standard Linux wheels.
-
-</details>
+**Why it shows up on Apple Silicon:** FlashAttention is an NVIDIA-only library and doesn't apply here at all. MLX has its own optimized attention kernels. Ignore the warning.
 
 ### Connection Timeout
 
@@ -165,35 +98,35 @@ By default the desktop app runs speech generation and transcription in 2 worker 
 
 **Solutions:**
 
-<details><summary>Worker Port Already in Use</summary>
+<details>
+<summary>Worker Port Already in Use</summary>
 
 Check which process holds the worker ports:
 
 ```bash
-# macOS/Linux
 lsof -i :17494 -i :17495
-
-# Windows
-powershell -Command "Get-NetTCPConnection -LocalPort 17494,17495 -State Listen"
 ```
 
 Stop the other process, then restart the app (or Settings → GPU → restart the server).
 
 </details>
 
-<details><summary>Worker Crashed</summary>
+<details>
+<summary>Worker Crashed</summary>
 
 Open Settings → Logs and look for lines that start with `[tts]` or `[stt]`. The app restarts a worker that exits on its own, at most 3 times in 60 seconds. After that it logs `not restarting it until the next server start`. Fix the cause shown in the log, then restart the app.
 
 </details>
 
-<details><summary>Streaming Client Connects to the Main Server</summary>
+<details>
+<summary>Streaming Client Connects to the Main Server</summary>
 
 The main server does not run `/tts/ws`, `/tts/stream`, `/tts/warmup`, `/tts/render` or `/stt/ws` when it has workers. Point the client at the worker URL from the error message or from Settings → General: `http://127.0.0.1:17494` for TTS, `http://127.0.0.1:17495` for STT.
 
 </details>
 
-<details><summary>Run Everything in 1 Process</summary>
+<details>
+<summary>Run Everything in 1 Process</summary>
 
 Turn off Settings → General → *Separate TTS and STT processes* and restart the app. The server then runs TTS and STT itself, as before, and all routes are on the main server URL.
 
@@ -225,16 +158,19 @@ This is expected behavior. The first generation downloads the selected TTS engin
 
 **Solutions:**
 
-### Improve Voice Samples
+**1. Improve Voice Samples**
+
 - Use 10-30 seconds of clear audio
 - Avoid background noise
 - Ensure consistent speaking tone
 - Add multiple samples from the same speaker
 
-### Match Speaking Style
+**2. Match Speaking Style**
+
 The generated voice will mimic the tone and style of your samples. If your sample is monotone, the generation will be too.
 
-### Adjust Text Formatting
+**3. Adjust Text Formatting**
+
 - Use proper punctuation
 - Add commas for natural pauses
 - Capitalize proper nouns
@@ -243,11 +179,12 @@ The generated voice will mimic the tone and style of your samples. If your sampl
 
 **Symptoms:**
 - Generation crashes
-- "CUDA out of memory" or "RuntimeError: out of memory"
+- "RuntimeError: out of memory"
 
 **Solutions:**
 
-<details><summary>Free GPU Memory</summary>
+<details>
+<summary>Free GPU Memory</summary>
 
 Close other GPU-intensive applications:
 - Games
@@ -258,7 +195,8 @@ Then restart Voicebox.
 
 </details>
 
-<details><summary>Use CPU Mode</summary>
+<details>
+<summary>Use CPU Mode</summary>
 
 If your GPU doesn't have enough VRAM (need 6GB+), use CPU mode:
 
@@ -269,7 +207,8 @@ Settings → Generation → Use CPU instead of GPU
 
 </details>
 
-<details><summary>Reduce Batch Size</summary>
+<details>
+<summary>Reduce Batch Size</summary>
 
 For long text, split it into smaller chunks instead of generating all at once.
 
@@ -283,7 +222,8 @@ For long text, split it into smaller chunks instead of generating all at once.
 
 **Solutions:**
 
-<details><summary>Rebuild the Server Binary</summary>
+<details>
+<summary>Rebuild the Server Binary</summary>
 
 ```bash
 just build-server
@@ -293,7 +233,8 @@ The build script bundles MLX Metal shader libraries on Apple Silicon automatical
 
 </details>
 
-<details><summary>Reinstall MLX Dependencies</summary>
+<details>
+<summary>Reinstall MLX Dependencies</summary>
 
 ```bash
 pip install -r backend/requirements-mlx.txt
@@ -301,7 +242,8 @@ pip install -r backend/requirements-mlx.txt
 
 </details>
 
-<details><summary>Verify Backend Detection</summary>
+<details>
+<summary>Verify Backend Detection</summary>
 
 Check Settings → Server Status. Should show **Backend: MLX** on Apple Silicon. If it shows **Backend: PYTORCH**, MLX isn't installed correctly.
 
@@ -341,44 +283,39 @@ Check Settings → Server Status. Should show **Backend: MLX** on Apple Silicon.
 
 **Solutions:**
 
-<details><summary>Python Version</summary>
+<details>
+<summary>Python Version</summary>
 
 Ensure Python 3.12:
 
 ```bash
-python3.12 --version  # macOS/Linux
-py -3.12 --version    # Windows
+python3.12 --version
 ```
 
 Voicebox pins its venv to Python 3.12 because some dependencies have no 3.13
 release yet. `just setup` recreates a venv that was built on the wrong version,
 so re-running it is usually the fix.
 
-If `just setup` can't find a usable 3.12, install one: `uv python install 3.12`
-works anywhere; `brew install python@3.12` on macOS; `sudo apt install
-python3.12 python3.12-venv` on Debian/Ubuntu; or on Windows install from
-[python.org](https://python.org) / `winget install -e --id Python.Python.3.12`
-and use the `py -3.12` launcher.
+If `just setup` can't find a usable 3.12, install one with
+`uv python install 3.12` or `brew install python@3.12`.
 
 </details>
 
-<details><summary>Virtual Environment</summary>
+<details>
+<summary>Virtual Environment</summary>
 
 Ensure venv is activated:
 
 ```bash
-# macOS/Linux
 source backend/venv/bin/activate
-
-# Windows
-backend\venv\Scripts\activate
 ```
 
 You should see `(venv)` in your prompt.
 
 </details>
 
-<details><summary>Dependencies</summary>
+<details>
+<summary>Dependencies</summary>
 
 Reinstall dependencies — easiest via `just`:
 
@@ -427,21 +364,24 @@ bun run tauri build
 
 **Solutions:**
 
-### Ensure Backend is Running
+**1. Ensure Backend is Running**
+
 ```bash
-curl http://localhost:17493/openapi.json
+curl http://localhost:17593/openapi.json
 ```
 
 Should return JSON. If not, start the backend.
 
-### Check Port
-Ensure nothing else is using port 17493
+**2. Check Port**
 
-### Regenerate Manually
+Ensure nothing else is using port 17593
+
+**3. Regenerate Manually**
+
 ```bash
 cd backend
 source venv/bin/activate
-uvicorn main:app --reload --port 17493
+uvicorn main:app --reload --port 17593
 
 # In another terminal
 ./scripts/generate-api.sh
@@ -459,9 +399,8 @@ uvicorn main:app --reload --port 17493
 - Close all Voicebox instances
 - Delete the lock file:
   ```bash
-  # macOS
-  rm ~/Library/Application\ Support/sh.voicebox.app/data/voicebox.db-shm
-  rm ~/Library/Application\ Support/sh.voicebox.app/data/voicebox.db-wal
+  rm ~/Library/Application\ Support/com.koval-yurko.voicebox-yk/data/voicebox.db-shm
+  rm ~/Library/Application\ Support/com.koval-yurko.voicebox-yk/data/voicebox.db-wal
   ```
 
 ### Corrupted Database
@@ -476,11 +415,7 @@ uvicorn main:app --reload --port 17493
 > This will delete all your voice profiles and generation history. Export important profiles first if possible.
 
 ```bash
-# macOS
-rm ~/Library/Application\ Support/sh.voicebox.app/data/voicebox.db*
-
-# Windows
-del %APPDATA%\sh.voicebox.app\data\voicebox.db*
+rm ~/Library/Application\ Support/com.koval-yurko.voicebox-yk/data/voicebox.db*
 ```
 
 The wildcard also removes the `voicebox.db-wal` and `voicebox.db-shm` sidecar files that SQLite keeps next to the database in WAL mode, so the reset starts completely clean.
@@ -516,16 +451,12 @@ Restart the app to create a fresh database.
 Clear the model cache and re-download. Replace the `Qwen*` glob with the engine org prefix for other engines (`ResembleAI*` for Chatterbox, `HumeAI*` for TADA, `hexgrad*` for Kokoro, etc.) or use `DELETE /models/{name}` via the API.
 
 ```bash
-# macOS / Linux
 rm -rf ~/.cache/huggingface/hub/models--Qwen*
-
-# Windows
-rmdir /s %USERPROFILE%\.cache\huggingface\hub\models--Qwen*
 ```
 
 ## Performance Issues
 
-### Slow Generation on GPU
+### Slow Generation
 
 **Symptoms:**
 - Generation slower than expected
@@ -533,31 +464,8 @@ rmdir /s %USERPROFILE%\.cache\huggingface\hub\models--Qwen*
 
 **Solutions:**
 
-<details><summary>Verify CUDA Installation</summary>
-
-```bash
-nvidia-smi
-```
-
-Should show your GPU. If not, install CUDA drivers.
-
-</details>
-
-<details><summary>Check GPU Selection</summary>
-
-If you have multiple GPUs, ensure Voicebox is using the right one.
-
-Settings → Generation → GPU Device
-
-</details>
-
-<details><summary>Update GPU Drivers</summary>
-
-Outdated drivers can cause performance issues. Update to the latest NVIDIA drivers.
-
-</details>
-
-<details><summary>Apple Silicon: Confirm MLX Backend</summary>
+<details>
+<summary>Apple Silicon: Confirm MLX Backend</summary>
 
 Check Settings → Server Status. Should show **Backend: MLX** on Apple Silicon — MLX is 4–5× faster than PyTorch here. If it shows **Backend: PYTORCH**, reinstall MLX:
 
@@ -605,22 +513,22 @@ GPU availability should read "Metal (Apple Silicon via MLX)".
 
 **Solutions:**
 
-### Check Server Status
+**1. Check Server Status**
+
 Ensure the remote server is running:
 
 ```bash
-curl http://<server-ip>:17493/health
+curl http://<server-ip>:17593/health
 ```
 
-### Check Firewall
-Ensure port 17493 is open on the remote server:
+**2. Check Firewall**
 
-```bash
-# Allow port on Ubuntu/Debian
-sudo ufw allow 17493
-```
+Ensure port 17593 is open on the remote server:
 
-### Verify Network
+On the server Mac, check **System Settings → Network → Firewall**.
+
+**3. Verify Network**
+
 - Ensure both machines are on the same network (for local servers)
 - Use IP address instead of hostname
 - Try pinging the server: `ping <server-ip>`
@@ -629,13 +537,12 @@ sudo ufw allow 17493
 
 If you're still experiencing problems:
 
-1. **Check GitHub Issues:** [github.com/jamiepine/voicebox/issues](https://github.com/jamiepine/voicebox/issues)
+1. **Check GitHub Issues:** [github.com/koval-yurko/voicebox/issues](https://github.com/koval-yurko/voicebox/issues)
 2. **Open a New Issue:** Provide:
-   - Operating system and version
+   - macOS version
    - Voicebox version
    - Steps to reproduce
    - Error messages or logs
-3. **Join Discord:** [discord.gg/voicebox](https://discord.gg/voicebox) (coming soon)
 
 ## Diagnostic Information
 
@@ -645,13 +552,10 @@ When reporting issues, include this information:
 # Voicebox version
 # Check Help → About in the app
 
-# Operating system
-uname -a  # macOS/Linux
-systeminfo  # Windows
+# macOS version
+sw_vers
 
 # Python version (for dev issues)
 python --version
 
-# GPU info (if generation issues)
-nvidia-smi  # NVIDIA GPUs
 ```

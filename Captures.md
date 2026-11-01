@@ -167,12 +167,14 @@ The Captures tab is backed by a small set of REST endpoints:
 | `POST` | `/captures/{id}/refine` | Rerun refinement with chosen flags. |
 | `POST` | `/profiles/{id}/samples/from-capture/{capture_id}` | Promote a capture to a voice profile sample. |
 
-These endpoints are stable and usable from your own scripts — see
-[Remote Mode](Remote-Mode) for running Voicebox as a server the rest
-of your machine can talk to.
+These endpoints are stable and usable from your own scripts on the same Mac.
 
 ## Next steps
 
 - **[Dictation](Dictation)** — The global hotkey flow that feeds most captures.
-- **[Voice Personalities](Voice-Personalities)** — Per-profile compose button and persona rewrite toggle for captures you want to transform, not just transcribe.
+- **[Voice Personalities](Voice-Personalities)**
+
+  Per-profile compose button and persona rewrite toggle for captures you
+  want to transform, not just transcribe.
+
 - **[Creating Voice Profiles](Creating-Voice-Profiles)** — Promote a capture into a voice sample on a profile.

@@ -4,7 +4,7 @@ _How text-to-speech generation works across Voicebox's multi-engine backend_
 
 Voicebox ships eight TTS engines — Qwen3-TTS, Qwen CustomVoice, Qwen VoiceDesign, LuxTTS, Chatterbox Multilingual, Chatterbox Turbo, TADA, and Kokoro — behind a single `TTSBackend` Protocol. All of them expose the same async interface so the routes and services don't need per-engine branching.
 
-This page covers how generation flows through that abstraction. For the step-by-step guide to adding a new engine, see [TTS Engines](Developer-TTS-Engines).
+This page covers how generation flows through that abstraction. For the step-by-step guide to adding a new engine, see [TTS Engines](https://github.com/koval-yurko/voicebox/blob/main/docs-internal/tts-engines.mdx).
 
 ## The `TTSBackend` Protocol
 
@@ -115,10 +115,8 @@ cache_key = f"{engine}_{hash(audio_path, reference_text)}"
 Engines pick their device through `get_torch_device()` in `backends/base.py`, which layers:
 
 1. `VOICEBOX_FORCE_CPU` environment override
-2. CUDA (if compiled and available)
-3. XPU (Intel Arc via IPEX)
-4. MPS (Apple Silicon) — **only for engines that support it**; some (Chatterbox, older Qwen paths) skip MPS and fall back to CPU due to upstream operator gaps
-5. CPU
+2. MPS (Apple Silicon) — **only for engines that support it**; some (Chatterbox, older Qwen paths) skip MPS and fall back to CPU due to upstream operator gaps
+3. CPU
 
 Qwen TTS uses MLX directly on Apple Silicon instead of going through PyTorch — see `mlx_backend.py`.
 
@@ -184,11 +182,9 @@ def unload_model(self):
     if self.model is not None:
         del self.model
         self.model = None
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
 ```
 
-The model management API (`/models/load`, `/models/unload`) lets users free VRAM manually — see [Model Management](Developer-Model-Management).
+The model management API (`/models/load`, `/models/unload`) lets users free VRAM manually — see [Model Management](Dev-Model-Management).
 
 ## API Endpoints
 
@@ -217,12 +213,12 @@ The model management API (`/models/load`, `/models/unload`) lets users free VRAM
 
 ## Performance Considerations
 
-- **CUDA** is the fastest backend for every PyTorch-based engine. Apple Silicon MLX is competitive with CUDA for Qwen TTS specifically.
+- **MLX** is the fastest path for Qwen TTS on Apple Silicon. Other engines run on PyTorch with MPS or CPU.
 - **Serial queue** — only one generation runs at a time per process; concurrent requests are queued.
 - **Voice prompt caching** saves ~1-2s on repeated generations from the same profile.
 - **Model pinning** — the first load is slow (download + load), subsequent generations reuse the cached model in memory.
 
-### Per-engine VRAM (approximate, on CUDA)
+### Per-engine memory (approximate)
 
 | Engine | VRAM |
 |--------|------|
@@ -237,6 +233,6 @@ The model management API (`/models/load`, `/models/unload`) lets users free VRAM
 
 ## Next Steps
 
-- **[TTS Engines](Developer-TTS-Engines)** — Add a new engine — full phased workflow
-- **[Model Management](Developer-Model-Management)** — Downloading, loading, and unloading models
-- **[Voice Profiles](Developer-Voice-Profiles)** — Cloned vs preset profile schema
+- **[TTS Engines](https://github.com/koval-yurko/voicebox/blob/main/docs-internal/tts-engines.mdx)** — Add a new engine — full phased workflow
+- **[Model Management](Dev-Model-Management)** — Downloading, loading, and unloading models
+- **[Voice Profiles](Dev-Voice-Profiles)** — Cloned vs preset profile schema

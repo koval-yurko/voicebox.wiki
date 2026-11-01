@@ -13,19 +13,28 @@ The Stories Editor is a DAW-like timeline interface for creating multi-voice nar
 
 ## Creating a Story
 
-### Create New Story
+**1. Create New Story**
+
 Navigate to **Stories** and click **+ New Story**
-### Add Tracks
+
+**2. Add Tracks**
+
 Create separate tracks for each voice/speaker
-### Add Clips
+
+**3. Add Clips**
+
 - Drag from generation history
 - Generate new clips inline
 - Upload audio files
-### Arrange & Edit
+
+**4. Arrange & Edit**
+
 - Position clips on timeline
 - Trim clip edges
 - Adjust spacing and timing
-### Export
+
+**5. Export**
+
 Render the final mixed audio
 
 ## Use Cases

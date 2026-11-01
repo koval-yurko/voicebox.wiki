@@ -2,13 +2,20 @@ _Generate high-quality speech from text_
 
 ## Basic Generation
 
-### Select Profile
+**1. Select Profile**
+
 Choose a voice profile from the dropdown
-### Enter Text
+
+**2. Enter Text**
+
 Type or paste your text
-### Generate
+
+**3. Generate**
+
 Click **Generate** and wait a few seconds
-### Play & Export
+
+**4. Play & Export**
+
 Preview and download the result
 
 ## Text Formatting Tips

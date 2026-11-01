@@ -24,9 +24,9 @@ coming out of your machine.
 ### Claude Code
 
 ```
-claude mcp add voicebox \
+claude mcp add voicebox-yk \
   --transport http \
-  --url http://127.0.0.1:17493/mcp \
+  --url http://127.0.0.1:17593/mcp \
   --header "X-Voicebox-Client-Id: claude-code"
 ```
 
@@ -37,8 +37,8 @@ Drop this into the client's MCP config (usually `.mcp.json` or a Settings UI):
 ```json
 {
   "mcpServers": {
-    "voicebox": {
-      "url": "http://127.0.0.1:17493/mcp",
+    "voicebox-yk": {
+      "url": "http://127.0.0.1:17593/mcp",
       "headers": { "X-Voicebox-Client-Id": "cursor" }
     }
   }
@@ -54,42 +54,14 @@ per-client voice binding — not a secret, not a credential.
 A stdio shim binary `voicebox-mcp` is bundled with the desktop app. Point
 the client at that binary's absolute path:
 
-**macOS**
-
 ```json
 {
-"mcpServers": {
-  "voicebox": {
-    "command": "/Applications/Voicebox.app/Contents/MacOS/voicebox-mcp",
-    "env": { "VOICEBOX_CLIENT_ID": "claude-desktop" }
+  "mcpServers": {
+    "voicebox-yk": {
+      "command": "/Applications/Voicebox YK.app/Contents/MacOS/voicebox-mcp",
+      "env": { "VOICEBOX_CLIENT_ID": "claude-desktop" }
+    }
   }
-}
-}
-```
-
-**Windows**
-
-```json
-{
-"mcpServers": {
-  "voicebox": {
-    "command": "C:\\Program Files\\Voicebox\\voicebox-mcp.exe",
-    "env": { "VOICEBOX_CLIENT_ID": "claude-desktop" }
-  }
-}
-}
-```
-
-**Linux**
-
-```json
-{
-"mcpServers": {
-  "voicebox": {
-    "command": "/opt/voicebox/voicebox-mcp",
-    "env": { "VOICEBOX_CLIENT_ID": "claude-desktop" }
-  }
-}
 }
 ```
 
@@ -161,14 +133,19 @@ No args → `{ profiles: [{ id, name, voice_type, language, has_personality }] }
 Every call to `voicebox_speak` (and `POST /speak`) resolves the voice profile
 in this order:
 
-### Explicit `profile` arg
+**1. Explicit `profile` arg**
+
 Passed as a name (case-insensitive) or id. If the name/id doesn't match,
 the call errors — the server doesn't silently fall back.
-### Per-client binding
+
+**2. Per-client binding**
+
 Looked up by the `X-Voicebox-Client-Id` header. Managed in
 **Voicebox → Settings → MCP**. Lets you pin Claude Code to Morgan,
 Cursor to Scarlett, etc.
-### Global default
+
+**3. Global default**
+
 `capture_settings.default_playback_voice_id` — same default voice the
 Captures tab's "Play as voice" action uses.
 
@@ -211,7 +188,7 @@ hear two pills at once.
 don't speak MCP — shell scripts, ACP, A2A, GitHub Actions, whatever.
 
 ```bash
-curl -X POST http://127.0.0.1:17493/speak \
+curl -X POST http://127.0.0.1:17593/speak \
   -H 'Content-Type: application/json' \
   -H 'X-Voicebox-Client-Id: ci' \
   -d '{"text":"Build complete.","profile":"Morgan"}'
@@ -233,7 +210,7 @@ ignored.
 ```python
 from openai import OpenAI
 
-client = OpenAI(base_url="http://127.0.0.1:17493/v1", api_key="voicebox")
+client = OpenAI(base_url="http://127.0.0.1:17593/v1", api_key="voicebox")
 
 audio = client.audio.speech.create(
     model="tts-1",          # or a Voicebox engine: "qwen", "chatterbox", "kokoro"...
@@ -245,7 +222,7 @@ audio.write_to_file("build.mp3")
 ```
 
 ```bash
-curl -X POST http://127.0.0.1:17493/v1/audio/speech \
+curl -X POST http://127.0.0.1:17593/v1/audio/speech \
   -H 'Content-Type: application/json' \
   -d '{"model":"tts-1","voice":"Morgan","input":"Build complete."}' \
   --output build.wav
@@ -274,9 +251,7 @@ so SDK exceptions carry the reason: `voice_not_found`, `voice_required`,
 
 > [!WARNING]
 > The endpoint shares the rest of the API's trust boundary: no auth,
-> localhost by default. If you expose Voicebox on a network for a tool like
-> Open WebUI, see [Remote Mode](Remote-Mode) and keep it behind a
-> firewall or VPN.
+> localhost only. Do not expose it on a network.
 
 ## Debugging
 
@@ -284,7 +259,7 @@ Use the MCP Inspector to poke tools directly without plumbing through an
 agent:
 
 ```
-npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp
+npx @modelcontextprotocol/inspector http://127.0.0.1:17593/mcp
 ```
 
 Start with `voicebox_list_profiles` to confirm wiring, then
@@ -299,9 +274,7 @@ generation land in the Captures tab.
 
 ## Security
 
-- **Localhost only.** The server binds to `127.0.0.1`. If you ever point
-  Voicebox at a non-loopback interface (e.g. remote-mode over a trusted
-  network), add a bearer token — it's on the roadmap but not in 0.5.0.
+- **Localhost only.** The server binds to `127.0.0.1`.
 - **No auth today.** Any process that can connect to your loopback can
   call MCP. That's the same trust boundary as the rest of Voicebox's REST
   API and is appropriate for a single-user local tool.
@@ -330,6 +303,17 @@ For the full developer-facing tour of the code layout, see
 
 ## Next steps
 
-- **[Voice Personalities](Voice-Personalities)** — Persona mode (`personality: true`) for agents that should transform text in-character before speaking.
-- **[Dictation](Dictation)** — The pill that surfaces agent speech is the same one that surfaces your dictations — one mental model for both directions of the loop.
-- **[Captures](Captures)** — Every agent-initiated speak lands in the Captures tab with its generated audio — replay, download, repurpose.
+- **[Voice Personalities](Voice-Personalities)**
+
+  Persona mode (`personality: true`) for agents that should
+  transform text in-character before speaking.
+
+- **[Dictation](Dictation)**
+
+  The pill that surfaces agent speech is the same one that surfaces
+  your dictations — one mental model for both directions of the loop.
+
+- **[Captures](Captures)**
+
+  Every agent-initiated speak lands in the Captures tab with its
+  generated audio — replay, download, repurpose.
